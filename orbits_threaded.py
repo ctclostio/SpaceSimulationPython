@@ -10,7 +10,7 @@ import logging
 from threading import Lock
 from queue import Queue
 from orbits import calculate_orbit_position, calculate_orbital_velocity
-from ursina import lerp
+from ursina import lerp, Vec3
 
 # Configure logging
 logger = logging.getLogger(__name__)
