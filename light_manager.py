@@ -179,7 +179,8 @@ class LightManager:
             config = self.light_configs[light]
             config['intensity'] = intensity
             # Apply intensity through color modification
-            original_color = config['color']
+            # Sunlight is stored without a color: keep the one it has before dimming
+            original_color = config.setdefault('color', light.color)
             light.color = Color(
                 original_color.r * intensity,
                 original_color.g * intensity,
