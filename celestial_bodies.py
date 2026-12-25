@@ -14,6 +14,7 @@ Classes:
 from ursina import *
 from ursina import Mesh
 from constants import *
+from orbits import calculate_orbit_position
 from threading import Lock
 
 class CelestialBody(Entity):
