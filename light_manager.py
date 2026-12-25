@@ -215,7 +215,9 @@ class LightManager:
             speed = params.get('speed', 1.0)
             
             def update_flicker():
-                t = time.time() * speed
+                # pnoise1 takes a C float, too coarse for seconds since 1970 (steps of
+                # 128 s). The noise repeats every 1024, so wrapping changes nothing else.
+                t = (time.time() * speed) % 1024
                 intensity = lerp(min_intensity, max_intensity, 
                                (noise.pnoise1(t) + 1) / 2)
                 self.set_intensity(light, intensity)
