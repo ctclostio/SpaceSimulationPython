@@ -20,7 +20,7 @@ class SunLight(DirectionalLight):
         self.shadow_map_resolution = Vec2(2048, 2048)  # Higher resolution shadows
         self.shadows = True
         self._time_of_day = 0.0  # 0-1 representing day cycle
-        self._base_color = color.rgb(255, 253, 208)  # Warm sunlight color
+        self._base_color = color.rgb32(255, 253, 208)  # Warm sunlight color
         self._intensity = 1.0
         
     @property
@@ -38,14 +38,14 @@ class SunLight(DirectionalLight):
         # Calculate color temperature
         if self._time_of_day < 0.25:  # Morning
             t = self._time_of_day * 4
-            self.color = lerp(color.rgb(255, 200, 150), self._base_color, t)
+            self.color = lerp(color.rgb32(255, 200, 150), self._base_color, t)
             self._intensity = lerp(0.5, 1.0, t)
         elif self._time_of_day < 0.75:  # Day
             self.color = self._base_color
             self._intensity = 1.0
         else:  # Evening
             t = (self._time_of_day - 0.75) * 4
-            self.color = lerp(self._base_color, color.rgb(255, 150, 100), t)
+            self.color = lerp(self._base_color, color.rgb32(255, 150, 100), t)
             self._intensity = lerp(1.0, 0.5, t)
             
         # Update shadow intensity

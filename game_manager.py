@@ -67,7 +67,7 @@ class GameManager:
         self.sun = Star(
             name="Sun",
             radius=SUN_RADIUS,
-            color=color.rgb(255, 253, 208),  # Yellowish-white color for the Sun
+            color=color.rgb32(255, 253, 208),  # Yellowish-white color for the Sun
             rotation_speed=SUN_ROTATION_SPEED,
             light_manager=self.light_manager,
             texture="sun"
