@@ -333,7 +333,7 @@ class CelestialBodyTracker:
             
         # Animate to new position and rotation
         self.camera.animate_position(target_position, duration)
-        self.camera.animate_rotation(self.get_look_at_rotation(body.position), duration)
+        self.camera.animate_rotation(self.get_look_at_rotation(body.position, target_position), duration)
         
     def transition_between_bodies(self, from_body, to_body, duration=1.5):
         """Smoothly transition between celestial bodies with proper scaling"""
@@ -380,9 +380,9 @@ class CelestialBodyTracker:
         max_zoom = min(self.camera.max_zoom, body_scale * 10)
         return min_zoom, max_zoom
         
-    def get_look_at_rotation(self, target):
-        """Calculate rotation needed to look at a target point"""
-        direction = Vec3(target) - self.camera.position
+    def get_look_at_rotation(self, target, origin=None):
+        """Calculate rotation needed to look at a target point from origin (default: current position)"""
+        direction = Vec3(target) - (self.camera.position if origin is None else origin)
         
         if direction.x == 0 and direction.z == 0:
             yaw = self.camera.rotation_y
@@ -391,9 +391,9 @@ class CelestialBodyTracker:
             
         horizontal_distance = (direction.x**2 + direction.z**2)**0.5
         if horizontal_distance == 0:
-            pitch = 90 if direction.y > 0 else -90
+            pitch = -90 if direction.y > 0 else 90  # Positive pitch looks down
         else:
-            pitch = degrees(atan2(direction.y, horizontal_distance))
+            pitch = -degrees(atan2(direction.y, horizontal_distance))
             
         return Vec3(pitch, yaw, 0)
 
@@ -417,13 +417,13 @@ class CameraPivot:
             new_position = Vec3(new_x, direction.y, new_z) + Vec3(pivot_point)
             
             self.camera.animate_position(new_position, duration)
-            target_rotation = self.get_look_at_rotation(pivot_point)
+            target_rotation = self.get_look_at_rotation(pivot_point, new_position)
             self.camera.animate_rotation(target_rotation, duration)
             self.is_pivoted = True
             
-    def get_look_at_rotation(self, target):
-        """Calculate rotation needed to look at a target point"""
-        direction = Vec3(target) - self.camera.position
+    def get_look_at_rotation(self, target, origin=None):
+        """Calculate rotation needed to look at a target point from origin (default: current position)"""
+        direction = Vec3(target) - (self.camera.position if origin is None else origin)
         
         if direction.x == 0 and direction.z == 0:
             yaw = self.camera.rotation_y
@@ -432,9 +432,9 @@ class CameraPivot:
             
         horizontal_distance = (direction.x**2 + direction.z**2)**0.5
         if horizontal_distance == 0:
-            pitch = 90 if direction.y > 0 else -90
+            pitch = -90 if direction.y > 0 else 90  # Positive pitch looks down
         else:
-            pitch = degrees(atan2(direction.y, horizontal_distance))
+            pitch = -degrees(atan2(direction.y, horizontal_distance))
             
         return Vec3(pitch, yaw, 0)
 
