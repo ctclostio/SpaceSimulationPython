@@ -399,48 +399,56 @@ class FrustumCuller:
         self.camera = camera
         self.planes = [np.zeros(4) for _ in range(6)]  # 6 frustum planes
         self._cached_vp_matrix = None
-        self._last_camera_position = None
-        self._last_camera_rotation = None
-        self._matrix_dirty = True
+        self._last_camera_state = None
         
-    def _is_transform_changed(self):
-        """Check if camera transform has changed since last update"""
-        current_pos = self.camera.position
-        
-        if (self._last_camera_position is None or
-            self._last_camera_rotation is None or
-            not np.allclose([current_pos.x, current_pos.y, current_pos.z],
-                          [self._last_camera_position.x, self._last_camera_position.y, self._last_camera_position.z]) or
-            not np.allclose([self.camera.rotation_x, self.camera.rotation_y],
-                           [self._last_camera_rotation[0], self._last_camera_rotation[1]])):
-            
-            self._last_camera_position = Vec3(current_pos.x, current_pos.y, current_pos.z)
-            self._last_camera_rotation = [self.camera.rotation_x, self.camera.rotation_y]
+    def _is_camera_changed(self):
+        """Check if the camera transform or lens has changed since last update"""
+        state = (
+            *self.camera.world_position,
+            *self.camera.forward,
+            *self.camera.up,
+            self.camera.orthographic,
+            self.camera.fov,
+            self.camera.clip_plane_near,
+            self.camera.clip_plane_far,
+            window.aspect_ratio
+        )
+        if state != self._last_camera_state:
+            self._last_camera_state = state
             return True
         return False
         
     def extract_frustum_planes(self):
         """Extract frustum planes from view-projection matrix with caching"""
-        if not self._is_transform_changed() and self._cached_vp_matrix is not None:
-            return  # Use cached planes if transform hasn't changed
+        if not self._is_camera_changed() and self._cached_vp_matrix is not None:
+            return  # Use cached planes if the camera hasn't changed
             
         # Calculate matrices only when needed
         aspect_ratio = window.aspect_ratio
-        fov_rad = radians(self.camera.fov)
         near = self.camera.clip_plane_near
         far = self.camera.clip_plane_far
         
         # Calculate projection matrix
-        f = 1.0 / tan(fov_rad / 2.0)
-        projection_matrix = np.array([
-            [f / aspect_ratio, 0, 0, 0],
-            [0, f, 0, 0],
-            [0, 0, (far + near) / (near - far), (2 * far * near) / (near - far)],
-            [0, 0, -1, 0]
-        ])
+        if self.camera.orthographic:
+            # fov is the visible height in units
+            projection_matrix = np.array([
+                [2.0 / (self.camera.fov * aspect_ratio), 0, 0, 0],
+                [0, 2.0 / self.camera.fov, 0, 0],
+                [0, 0, 2.0 / (near - far), (far + near) / (near - far)],
+                [0, 0, 0, 1]
+            ])
+        else:
+            # fov is the horizontal field of view in degrees
+            f = 1.0 / tan(radians(self.camera.fov) / 2.0)
+            projection_matrix = np.array([
+                [f, 0, 0, 0],
+                [0, f * aspect_ratio, 0, 0],
+                [0, 0, (far + near) / (near - far), (2 * far * near) / (near - far)],
+                [0, 0, -1, 0]
+            ])
         
         # Optimized view matrix calculation using cached directions
-        position = self.camera.position
+        position = self.camera.world_position
         forward = self.camera.forward.normalized()
         right = self.camera.right.normalized()
         up = self.camera.up.normalized()
@@ -530,7 +538,9 @@ class CameraManager:
         self.rotation = CameraRotation(self.camera)
         self.tracker = CelestialBodyTracker(self.camera)
         self.pivot = CameraPivot(self.camera)
-        self.culler = FrustumCuller(self)
+        # Cull against the camera that renders: self.camera is only the EditorCamera
+        # pivot, which main_camera orbits at the current zoom distance
+        self.culler = FrustumCuller(main_camera)
         self.perspective = CameraPerspective(self.camera)
         
         # EditorCamera handles movement internally
@@ -576,5 +586,5 @@ class CameraManager:
             return True
             
         # Calculate bounding sphere radius
-        radius = max(entity.scale.x, entity.scale.y, entity.scale.z) / 2
-        return self.culler.is_sphere_visible(entity.position, radius)
+        radius = max(entity.world_scale.x, entity.world_scale.y, entity.world_scale.z) / 2
+        return self.culler.is_sphere_visible(entity.world_position, radius)
