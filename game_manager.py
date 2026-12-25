@@ -170,6 +170,7 @@ class GameManager:
                 texture=data['texture']
             )
             planet.position = calculate_orbit_position(data['orbit_radius'], data['start_angle'])
+            planet.orbit_angle = data['start_angle']
             self.planets.append(planet)
         
         # Print debug info for created planets
