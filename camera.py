@@ -263,7 +263,7 @@ class CelestialBodyTracker:
     def track_body(self, body, duration=1.0):
         """Track and focus on a celestial body with proper scaling"""
         if not body:
-            logger.warning("No celestial body provided for tracking")
+            logger.warning("tracking", "No celestial body provided for tracking")
             return
             
         # Calculate optimal viewing distance based on body size
@@ -293,7 +293,7 @@ class CelestialBodyTracker:
     def transition_between_bodies(self, from_body, to_body, duration=1.5):
         """Smoothly transition between celestial bodies with proper scaling"""
         if not from_body or not to_body:
-            logger.warning("Missing celestial bodies for transition")
+            logger.warning("tracking", "Missing celestial bodies for transition")
             return
             
         # Calculate transition path
