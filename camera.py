@@ -9,7 +9,7 @@ This module contains:
 
 from ursina import *
 from ursina.prefabs.editor_camera import EditorCamera
-from math import atan2, degrees, radians, cos, sin, sqrt, tan, log10
+from math import atan2, degrees, radians, cos, sin, sqrt, tan
 import logging
 import logging.handlers
 import numpy as np
@@ -174,6 +174,11 @@ class Camera(EditorCamera):
             
         super().input(key)  # Let EditorCamera handle rotation after our modifications
         
+        # EditorCamera zooms by moving the real camera back from this pivot towards
+        # target_z, but has no limits of its own
+        if key in ('scroll up', 'scroll down') and not main_camera.orthographic:
+            self.target_z = clamp(self.target_z, -self.max_zoom, -self.min_zoom)
+        
     def set_view_rotation(self, value):
         """Set the look angle; EditorCamera copies smoothing_helper's rotation back every frame"""
         self.smoothing_helper.rotation = value
@@ -220,57 +225,6 @@ class Camera(EditorCamera):
     def animate_rotation(self, target, duration):
         """Animate camera to target rotation"""
         invoke(self.set_view_rotation, target, delay=duration)
-
-class CameraZoom:
-    """Handles camera zoom functionality for space simulation scale"""
-    def __init__(self, camera):
-        self.camera = camera
-        self.base_zoom_speed = 200  # Increased for space scale
-        self.zoom_smoothing = 5  # Smoothing factor for zoom interpolation
-        
-    def calculate_dynamic_zoom_speed(self):
-        """Calculate zoom speed based on current zoom level and distance from origin"""
-        current_distance = self.camera.world_position.length()
-        zoom_factor = current_distance / self.camera.max_zoom
-        
-        # Logarithmic scaling for smoother transitions at different distances
-        return self.base_zoom_speed * (1 + log10(max(1, zoom_factor)))
-        
-    def zoom(self):
-        """Handle zoom functionality with space-scale considerations"""
-        scroll_y = mouse.wheel[1] if mouse.wheel else 0
-        if not scroll_y:
-            return
-            
-        # Calculate zoom speed based on current position
-        zoom_speed = self.calculate_dynamic_zoom_speed()
-        zoom_amount = scroll_y * zoom_speed * time.dt * 60  # Normalize for framerate
-        
-        # Get current forward direction for zoom
-        forward = self.camera.forward
-        
-        # Calculate new position
-        if scroll_y > 0:  # Zoom in
-            target_pos = self.camera.world_position + forward * zoom_amount
-            # Check minimum zoom
-            if target_pos.length() < self.camera.min_zoom:
-                target_pos = forward * self.camera.min_zoom
-        else:  # Zoom out
-            target_pos = self.camera.world_position - forward * zoom_amount
-            # Check maximum zoom
-            if target_pos.length() > self.camera.max_zoom:
-                target_pos = forward * -self.camera.max_zoom
-        
-        # Ensure minimum height is maintained
-        if target_pos.y < self.camera.min_height:
-            target_pos.y = self.camera.min_height
-            
-        # Smoothly interpolate to new position
-        self.camera.world_position = lerp(
-            self.camera.world_position,
-            target_pos,
-            time.dt * self.zoom_smoothing
-        )
 
 class CameraRotation:
     """Handles camera rotation functionality"""
@@ -572,7 +526,6 @@ class CameraManager:
     """Manages camera features through composition with EditorCamera integration"""
     def __init__(self):
         self.camera = Camera()  # Now using EditorCamera-based implementation
-        self.zoom = CameraZoom(self.camera)
         self.rotation = CameraRotation(self.camera)
         self.tracker = CelestialBodyTracker(self.camera)
         self.pivot = CameraPivot(self.camera)
@@ -587,9 +540,6 @@ class CameraManager:
         logger.debug("update", "Updating camera features")
         
         # self.camera is an Entity, so Ursina already calls its update() every frame
-        
-        # Additional feature updates
-        self.zoom.zoom()
         
         # Update frustum planes for culling
         self.culler.extract_frustum_planes()
