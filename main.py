@@ -46,6 +46,8 @@ def main():
         ui_manager = UIManager()
         
         class GameLoop(Entity):
+            last_error = None  # Traceback logged most recently
+            
             def update(self):
                 """Main game loop update function"""
                 try:
@@ -63,8 +65,12 @@ def main():
                     if held_keys['3']:
                         game_manager.camera_manager.perspective.switch_perspective('3')
                 except Exception as e:
-                    logger.error(f"Error in update loop: {str(e)}")
-                    logger.error(traceback.format_exc())
+                    # A broken update fails again every frame, so log it only once
+                    details = traceback.format_exc()
+                    if details != self.last_error:
+                        self.last_error = details
+                        logger.error(f"Error in update loop: {str(e)}")
+                        logger.error(details)
         
         # Create game loop entity
         game_loop = GameLoop()
