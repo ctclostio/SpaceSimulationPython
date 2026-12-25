@@ -11,6 +11,7 @@ class PositionBuffer:
         self.swap_lock = threading.Lock()
         self.swap_in_progress = threading.Event()
         self.last_swap = perf_counter()
+        self.swap_count = 0
 
     def write_position(self, entity_id, position):
         """Thread-safe position write to active buffer"""
@@ -71,6 +72,7 @@ class PositionBuffer:
                 self.buffer_index = not self.buffer_index
                 self.buffers[self.buffer_index].clear()
                 self.last_swap = perf_counter()
+                self.swap_count += 1
             return True
         finally:
             self.swap_in_progress.clear()
@@ -81,7 +83,7 @@ class PositionBuffer:
             return {
                 'buffer_depth': [len(b) for b in self.buffers],
                 'last_swap': self.last_swap,
-                'swap_count': self.buffer_index
+                'swap_count': self.swap_count
             }
 
 class BufferManager:
