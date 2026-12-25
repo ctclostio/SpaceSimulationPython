@@ -554,12 +554,12 @@ class CameraPerspective:
     def side_view(self):
         """Set camera to side perspective"""
         self.camera.position = Vec3(1000, 0, 0)
-        self.camera.set_view_rotation(Vec3(0, 90, 0))
+        self.camera.set_view_rotation(Vec3(0, -90, 0))
         
     def isometric_view(self):
         """Set camera to isometric perspective"""
         self.camera.position = Vec3(1000, 1000, -1000)
-        self.camera.set_view_rotation(Vec3(45, 45, 0))
+        self.camera.set_view_rotation(Vec3(35.264, -45, 0))
         
     def switch_perspective(self, key):
         """Switch to selected perspective"""
