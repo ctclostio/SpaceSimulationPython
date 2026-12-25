@@ -35,6 +35,7 @@ class GameManager:
         self.setup_scene()
         self.create_celestial_bodies()
         self.selector = Selector()
+        self.sun.collider = 'sphere'  # Not clickable, but blocks clicks on planets behind it
 
         # Register planets as clickable and for orbital calculations
         for planet in self.planets:
@@ -61,16 +62,24 @@ class GameManager:
         # Initialize camera manager
         self.camera_manager = CameraManager()
         
+    def get_appearance(self, texture_name, fallback_color, tint=color.white):
+        """Get the texture and color arguments for a body"""
+        texture = self.assets_manager.get_texture(texture_name)
+        if texture is None:
+            return {'color': fallback_color}
+        # The entity color multiplies the texture, so the fallback would hide it
+        return {'color': tint, 'texture': texture}
+        
     def create_celestial_bodies(self):
         """Create and position all celestial bodies in the scene"""
         # Create the Sun with its own light source
+        sun_color = color.rgb32(255, 253, 208)  # Yellowish-white color for the Sun
         self.sun = Star(
             name="Sun",
             radius=SUN_RADIUS,
-            color=color.rgb(255, 253, 208),  # Yellowish-white color for the Sun
             rotation_speed=SUN_ROTATION_SPEED,
             light_manager=self.light_manager,
-            texture="sun"
+            **self.get_appearance('sun', sun_color, tint=sun_color)
         )
         
         print("\nInitializing planets...")
@@ -163,13 +172,13 @@ class GameManager:
             planet = Planet(
                 name=data['name'],
                 radius=data['radius'],
-                color=data['color'],
                 orbit_radius=data['orbit_radius'],
                 orbit_speed=data['orbit_speed'],
                 rotation_speed=data['rotation_speed'],
-                texture=data['texture']
+                **self.get_appearance(data['texture'], data['color'])
             )
             planet.position = calculate_orbit_position(data['orbit_radius'], data['start_angle'])
+            planet.orbit_angle = data['start_angle']
             self.planets.append(planet)
         
         # Print debug info for created planets
@@ -193,10 +202,8 @@ class GameManager:
         self.assets_manager.update()  # Update with any newly loaded textures
         self.orbit_controller.update()  # Update orbital positions
         
-        # Update sun rotation
-        self.sun.update()
-        
-        # Update celestial body rotations (positions are handled by orbit_controller)
+        # Update planet rotations (positions are handled by orbit_controller).
+        # The sun is not updated here: Ursina already calls Star.update() every frame.
         for planet in self.planets:
             planet.update_rotation()
             

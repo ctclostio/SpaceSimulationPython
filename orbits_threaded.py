@@ -10,7 +10,7 @@ import logging
 from threading import Lock
 from queue import Queue
 from orbits import calculate_orbit_position, calculate_orbital_velocity
-from ursina import lerp
+from ursina import lerp, Vec3
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -51,17 +51,20 @@ class OrbitalCalculator:
 
     def run(self):
         """Run orbital calculations in a loop."""
+        last_time = time.perf_counter()
         while not self.stop_event.is_set():
             with self.lock:
                 current_bodies = self.bodies.copy()
             
+            # Time since this thread's last pass (it does not run once per frame)
+            current_time = time.perf_counter()
+            dt = current_time - last_time
+            last_time = current_time
+            
             for body in current_bodies:
                 if hasattr(body, 'orbit_angle') and hasattr(body, 'orbit_speed'):
-                    # Get frame delta time in a thread-safe way
-                    frame_dt = getattr(body, '_frame_dt', 0.0)
-                    
                     # Calculate new angle with bounds checking
-                    new_angle = (body.orbit_angle + body.orbit_speed * frame_dt) % 360
+                    new_angle = (body.orbit_angle + body.orbit_speed * dt) % 360
                     
                     # Calculate and validate new position
                     target_position = calculate_orbit_position(

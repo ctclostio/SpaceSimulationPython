@@ -6,9 +6,9 @@ app = Ursina()
 
 # Create test celestial bodies
 bodies = [
-    CelestialBody("Test1", 1, "textures/2k_earth_daymap.jpg", 1),
-    CelestialBody("Test2", 1, "textures/2k_mars.jpg", 1),
-    CelestialBody("Test3", 1, "textures/2k_jupiter.jpg", 1)
+    CelestialBody("Test1", 1, color.white, 1, texture="textures/2k_earth_daymap.jpg"),
+    CelestialBody("Test2", 1, color.white, 1, texture="textures/2k_mars.jpg"),
+    CelestialBody("Test3", 1, color.white, 1, texture="textures/2k_jupiter.jpg")
 ]
 
 # Position bodies at different distances
@@ -20,6 +20,10 @@ bodies[2].position = (100, 0, -100)
 camera_manager = CameraManager()
 
 def update():
+    # Recompute the frustum planes for this frame; they start out as zeros,
+    # which would report every body as visible
+    camera_manager.culler.extract_frustum_planes()
+    
     # Check visibility of each body
     for body in bodies:
         if camera_manager.is_visible(body):

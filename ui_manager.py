@@ -30,37 +30,40 @@ class UIManager:
         
     def setup_ui_elements(self):
         """Create basic UI elements"""
+        # Stack everything down the left edge, below the camera debug overlay
+        left_edge = window.top_left + Vec2(0.02, 0)
+
         # Add performance stats
         self.stats_text = Text(
             text='FPS: 0\nFrame: 0ms',
-            position=(-0.9, 0.45),  # Move left for better visibility
+            position=left_edge + Vec2(0, -0.10),
             scale=1.2,
             color=color.white,
-            origin=(0, 0)  # Left align
+            origin=(-0.5, 0.5)  # Left align
         )
         
         # Add enhanced camera controls display
         self.camera_text = Text(
-            text="Camera Controls:\nRight click: Toggle rotation\nScroll: Zoom\nWASD: Move\nQ/E: Up/Down",
-            position=(-0.9, 0.35),
+            text="Camera Controls:\nHold right click: Rotate\nScroll: Zoom\nHold right click + WASD: Move\nHold right click + E/Q: Up/Down",
+            position=left_edge + Vec2(0, -0.18),
             scale=1,
             color=color.gray,
-            origin=(0, 0)  # Left align
+            origin=(-0.5, 0.5)  # Left align
         )
         
         # Add camera position display
         self.camera_pos_text = Text(
             text="Camera: (0, 0, 0)",
-            position=(-0.9, 0.25),
+            position=left_edge + Vec2(0, -0.32),
             scale=1,
             color=color.light_gray,
-            origin=(0, 0)  # Left align
+            origin=(-0.5, 0.5)  # Left align
         )
         
         # Add planet info display
         self.info_text = Text(
             text="",
-            position=(-0.7, 0.3),
+            position=left_edge + Vec2(0, -0.37),
             scale=1.2,
             color=color.white
         )
@@ -88,13 +91,13 @@ class UIManager:
         # Update stats display with FPS and frame time
         self.stats_text.text = f'FPS: {int(self.smoothed_fps)}\nFrame: {dt*1000:.1f}ms'
         
-        # Update camera position display if camera is available
-        if hasattr(self, 'camera') and self.camera:
-            pos = self.camera.position
-            self.camera_pos_text.text = f'Camera: ({pos.x:.1f}, {pos.y:.1f}, {pos.z:.1f})'
+        # Update camera position display. The world position of Ursina's camera is
+        # the actual viewpoint; EditorCamera is only the pivot it hangs from.
+        pos = camera.world_position
+        self.camera_pos_text.text = f'Camera: ({pos.x:.1f}, {pos.y:.1f}, {pos.z:.1f})'
             
         self.camera_update()
 
     def update_selected_info(self, entity):
         """Update the on-screen display with entity info"""
-        self.info_text.text = f"Selected: {entity.name}\nRadius: {entity.scale}\nOrbit: {entity.orbit_radius}"
+        self.info_text.text = f"Selected: {entity.name}\nRadius: {entity.scale_x / 2:g}\nOrbit: {entity.orbit_radius}"
