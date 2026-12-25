@@ -91,10 +91,10 @@ class UIManager:
         # Update stats display with FPS and frame time
         self.stats_text.text = f'FPS: {int(self.smoothed_fps)}\nFrame: {dt*1000:.1f}ms'
         
-        # Update camera position display if camera is available
-        if hasattr(self, 'camera') and self.camera:
-            pos = self.camera.position
-            self.camera_pos_text.text = f'Camera: ({pos.x:.1f}, {pos.y:.1f}, {pos.z:.1f})'
+        # Update camera position display. The world position of Ursina's camera is
+        # the actual viewpoint; EditorCamera is only the pivot it hangs from.
+        pos = camera.world_position
+        self.camera_pos_text.text = f'Camera: ({pos.x:.1f}, {pos.y:.1f}, {pos.z:.1f})'
             
         self.camera_update()
 
