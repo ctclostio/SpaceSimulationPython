@@ -1,7 +1,7 @@
 import threading
 from collections import deque
 from time import perf_counter
-from ursina import Vec3
+from ursina import Vec3, lerp
 
 class PositionBuffer:
     def __init__(self, max_history=5):
@@ -50,8 +50,9 @@ class PositionBuffer:
         if time_delta <= 0:
             return newer['pos']
             
-        blend_factor = (current_time - newer['timestamp']) / time_delta
-        return newer['pos'].lerp(older['pos'], blend_factor)
+        # Move from older to newer over one write interval, then hold at newer
+        blend_factor = min((current_time - newer['timestamp']) / time_delta, 1)
+        return lerp(older['pos'], newer['pos'], blend_factor)
 
     def swap_buffers(self):
         """Atomic buffer swap with consistency checks"""
