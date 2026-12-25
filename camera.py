@@ -142,6 +142,7 @@ class Camera(EditorCamera):
         # Force initial position and rotation
         self.world_position = Vec3(0, 100, -500)  # Further back initial position
         self.set_view_rotation(Vec3(30, 0, 0))  # Initial look angle
+        self.start_position = self.world_position  # Where EditorCamera's reset shortcut returns to
         self.mouse_control_active = False  # Toggle state for rotation control
         
         self.setup_debug_overlay()
@@ -211,8 +212,8 @@ class Camera(EditorCamera):
         self.world_position = default_position
         self.set_view_rotation(default_rotation)
         
-    def animate_position(self, target, duration):
-        """Animate camera to target position"""
+    def animate_position(self, target, duration=.1, **kwargs):
+        """Animate camera to target position (EditorCamera's shortcuts also pass curve=)"""
         if isinstance(target, (list, tuple)):
             # Handle path-based animation for celestial body transitions
             invoke(setattr, self, 'world_position', target[0], delay=0)
