@@ -45,7 +45,9 @@ class CelestialBody(Entity):
         
     def update_rotation(self):
         """Update rotation each frame using consistent time tracking"""
-        self.rotation_y += self.rotation_speed * time.dt
+        # Ursina turns clockwise (seen from above) for positive angles, while
+        # orbits run counter-clockwise, so prograde spin is negative.
+        self.rotation_y -= self.rotation_speed * time.dt
         
     def update(self):
         """Default update method - just updates rotation"""
