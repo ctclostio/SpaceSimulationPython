@@ -124,7 +124,7 @@ class Camera(EditorCamera):
     def __init__(self):
         # Initialize EditorCamera with custom settings for space scale
         super().__init__(
-            rotation_speed = Vec2(40, 40),
+            rotation_speed = 40,  # EditorCamera needs a number here, not a Vec2
             pan_speed = Vec2(10, 10),  # Increased for better space navigation
             zoom_speed = 2,  # Increased for better zoom control
             move_speed = 50  # Increased for space scale
@@ -151,16 +151,6 @@ class Camera(EditorCamera):
         
     def update(self):
         """Override EditorCamera update to maintain space simulation requirements"""
-        # Convert Vec2 components to floats before parent update
-        if hasattr(self, 'smoothing_helper') and hasattr(mouse, 'velocity'):
-            # Convert mouse velocity to float values
-            mouse_velocity_x = float(mouse.velocity[0])
-            mouse_velocity_y = float(mouse.velocity[1])
-            
-            # Update rotation using float values
-            self.smoothing_helper.rotation_x -= mouse_velocity_y * float(self.rotation_speed[1])
-            self.smoothing_helper.rotation_y += mouse_velocity_x * float(self.rotation_speed[0])
-            
         super().update()  # Let EditorCamera handle basic updates
         
         # Ensure camera stays within bounds
@@ -591,8 +581,7 @@ class CameraManager:
         """Update camera features, letting EditorCamera handle core functionality"""
         logger.debug("update", "Updating camera features")
         
-        # Base camera updates (handled by EditorCamera)
-        self.camera.update()
+        # self.camera is an Entity, so Ursina already calls its update() every frame
         
         # Additional feature updates
         self.zoom.zoom()
