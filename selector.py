@@ -8,6 +8,8 @@ class Selector:
     def register_clickable(self, entity):
         """Mark an entity as clickable."""
         entity.is_clickable = True
+        if not entity.collider:
+            entity.collider = 'sphere'  # mouse.hovered_entity only finds entities with a collider
 
     def update(self):
         """Check for mouse clicks and select entities."""

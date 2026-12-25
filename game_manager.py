@@ -35,6 +35,7 @@ class GameManager:
         self.setup_scene()
         self.create_celestial_bodies()
         self.selector = Selector()
+        self.sun.collider = 'sphere'  # Not clickable, but blocks clicks on planets behind it
 
         # Register planets as clickable and for orbital calculations
         for planet in self.planets:
