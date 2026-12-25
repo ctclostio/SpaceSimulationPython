@@ -36,10 +36,10 @@ def main():
         # Initialize Ursina application with fixed window size
         application = Ursina(
             fullscreen=False,
-            borderless=False,
-            window_width=1152,  # Integer instead of float
-            window_height=648   # 16:9 aspect ratio
+            borderless=False
         )
+        window.size = Vec2(1152, 648)  # 16:9 aspect ratio
+        window.center_on_screen()
         
         # Set up game manager and UI manager
         game_manager = GameManager()
