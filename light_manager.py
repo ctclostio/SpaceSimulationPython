@@ -10,7 +10,6 @@ This module contains the LightManager class which handles:
 
 from ursina import *
 from typing import List, Dict, Optional, Union
-import noise
 import math
 
 class SunLight(DirectionalLight):
@@ -210,6 +209,7 @@ class LightManager:
             return
             
         if effect_type == 'flicker':
+            import noise  # Only needed here, so the simulation starts without it
             min_intensity = params.get('min_intensity', 0.5)
             max_intensity = params.get('max_intensity', 1.0)
             speed = params.get('speed', 1.0)
