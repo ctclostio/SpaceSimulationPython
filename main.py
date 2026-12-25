@@ -30,6 +30,7 @@ def main():
     # Initialize game manager and UI manager outside try block for proper cleanup
     game_manager = None
     ui_manager = None
+    exit_code = 0
     
     try:
         # Initialize Ursina application with fixed window size
@@ -90,6 +91,7 @@ def main():
     except Exception as e:
         logger.critical(f"Fatal error: {str(e)}")
         logger.critical(traceback.format_exc())
+        exit_code = 1
         
     finally:
         # Ensure cleanup runs even if an error occurred during setup
@@ -99,10 +101,10 @@ def main():
             except Exception as e:
                 logger.error(f"Error during emergency cleanup: {str(e)}")
                 logger.error(traceback.format_exc())
-        
-        # Exit with error code if we caught an exception
-        if sys.exc_info()[0] is not None:
-            sys.exit(1)
+    
+    # Exit with error code if we caught an exception
+    if exit_code:
+        sys.exit(exit_code)
 
 if __name__ == "__main__":
 
