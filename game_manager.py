@@ -194,10 +194,8 @@ class GameManager:
         self.assets_manager.update()  # Update with any newly loaded textures
         self.orbit_controller.update()  # Update orbital positions
         
-        # Update sun rotation
-        self.sun.update()
-        
-        # Update celestial body rotations (positions are handled by orbit_controller)
+        # Update planet rotations (positions are handled by orbit_controller).
+        # The sun is not updated here: Ursina already calls Star.update() every frame.
         for planet in self.planets:
             planet.update_rotation()
             
