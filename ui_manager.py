@@ -30,37 +30,40 @@ class UIManager:
         
     def setup_ui_elements(self):
         """Create basic UI elements"""
+        # Stack everything down the left edge, below the camera debug overlay
+        left_edge = window.top_left + Vec2(0.02, 0)
+
         # Add performance stats
         self.stats_text = Text(
             text='FPS: 0\nFrame: 0ms',
-            position=(-0.9, 0.45),  # Move left for better visibility
+            position=left_edge + Vec2(0, -0.10),
             scale=1.2,
             color=color.white,
-            origin=(0, 0)  # Left align
+            origin=(-0.5, 0.5)  # Left align
         )
         
         # Add enhanced camera controls display
         self.camera_text = Text(
             text="Camera Controls:\nRight click: Toggle rotation\nScroll: Zoom\nWASD: Move\nQ/E: Up/Down",
-            position=(-0.9, 0.35),
+            position=left_edge + Vec2(0, -0.18),
             scale=1,
             color=color.gray,
-            origin=(0, 0)  # Left align
+            origin=(-0.5, 0.5)  # Left align
         )
         
         # Add camera position display
         self.camera_pos_text = Text(
             text="Camera: (0, 0, 0)",
-            position=(-0.9, 0.25),
+            position=left_edge + Vec2(0, -0.32),
             scale=1,
             color=color.light_gray,
-            origin=(0, 0)  # Left align
+            origin=(-0.5, 0.5)  # Left align
         )
         
         # Add planet info display
         self.info_text = Text(
             text="",
-            position=(-0.7, 0.3),
+            position=left_edge + Vec2(0, -0.37),
             scale=1.2,
             color=color.white
         )
