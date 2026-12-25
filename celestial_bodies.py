@@ -31,7 +31,7 @@ class CelestialBody(Entity):
             buffer_manager (BufferManager): Position buffer system manager
         """
         super().__init__(
-            model='icosphere',
+            model='sphere',
             color=color,
             scale=radius * 2,
             subdivisions=kwargs.pop('subdivisions', 1),
