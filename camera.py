@@ -135,6 +135,12 @@ class Camera(EditorCamera):
         self.fov = 60  # Narrower FOV for better depth perception
         self.clip_plane_near = 1
         self.clip_plane_far = 100000000  # Increased for space scale
+        
+        # These are lens settings, so they only take effect on the real camera
+        main_camera.fov = self.fov
+        main_camera.clip_plane_near = self.clip_plane_near
+        main_camera.clip_plane_far = self.clip_plane_far
+        
         self.min_zoom = 10  # Allow closer zoom
         self.max_zoom = 50000  # Allow much further zoom for space scale
         self.debug_overlay = None
