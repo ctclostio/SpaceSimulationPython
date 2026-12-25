@@ -141,7 +141,7 @@ class Camera(EditorCamera):
         
         # Force initial position and rotation
         self.world_position = Vec3(0, 100, -500)  # Further back initial position
-        self.rotation = Vec3(30, 0, 0)  # Initial look angle
+        self.set_view_rotation(Vec3(30, 0, 0))  # Initial look angle
         self.mouse_control_active = False  # Toggle state for rotation control
         
         self.setup_debug_overlay()
@@ -174,6 +174,11 @@ class Camera(EditorCamera):
             
         super().input(key)  # Let EditorCamera handle rotation after our modifications
         
+    def set_view_rotation(self, value):
+        """Set the look angle; EditorCamera copies smoothing_helper's rotation back every frame"""
+        self.smoothing_helper.rotation = value
+        self.rotation = value
+        
     def setup_debug_overlay(self):
         """Setup debug overlay for camera state visualization"""
         self.debug_overlay = Text(
@@ -199,7 +204,7 @@ class Camera(EditorCamera):
         
         # Use EditorCamera's built-in position setter
         self.world_position = default_position
-        self.rotation = default_rotation
+        self.set_view_rotation(default_rotation)
         
     def animate_position(self, target, duration):
         """Animate camera to target position"""
@@ -214,7 +219,7 @@ class Camera(EditorCamera):
         
     def animate_rotation(self, target, duration):
         """Animate camera to target rotation"""
-        invoke(setattr, self, 'rotation', target, delay=duration)
+        invoke(self.set_view_rotation, target, delay=duration)
 
 class CameraZoom:
     """Handles camera zoom functionality for space simulation scale"""
@@ -544,17 +549,17 @@ class CameraPerspective:
     def top_down_view(self):
         """Set camera to top-down perspective"""
         self.camera.position = Vec3(0, 1000, 0)
-        self.camera.rotation = Vec3(90, 0, 0)
+        self.camera.set_view_rotation(Vec3(90, 0, 0))
         
     def side_view(self):
         """Set camera to side perspective"""
         self.camera.position = Vec3(1000, 0, 0)
-        self.camera.rotation = Vec3(0, 90, 0)
+        self.camera.set_view_rotation(Vec3(0, 90, 0))
         
     def isometric_view(self):
         """Set camera to isometric perspective"""
         self.camera.position = Vec3(1000, 1000, -1000)
-        self.camera.rotation = Vec3(45, 45, 0)
+        self.camera.set_view_rotation(Vec3(45, 45, 0))
         
     def switch_perspective(self, key):
         """Switch to selected perspective"""
