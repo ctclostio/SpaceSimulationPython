@@ -100,4 +100,4 @@ class UIManager:
 
     def update_selected_info(self, entity):
         """Update the on-screen display with entity info"""
-        self.info_text.text = f"Selected: {entity.name}\nRadius: {entity.scale}\nOrbit: {entity.orbit_radius}"
+        self.info_text.text = f"Selected: {entity.name}\nRadius: {entity.scale_x / 2:g}\nOrbit: {entity.orbit_radius}"
