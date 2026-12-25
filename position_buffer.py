@@ -24,12 +24,13 @@ class PositionBuffer:
 
     def read_position(self, entity_id, interpolate=True):
         """Get position with optional interpolation from inactive buffer"""
-        # Check both buffers if inactive is empty
-        inactive_buffer = self.buffers[not self.buffer_index]
-        active_buffer = self.buffers[self.buffer_index]
-        
-        # Combine entries from both buffers, prioritizing inactive buffer
-        combined_entries = list(inactive_buffer) + list(active_buffer)
+        with self.lock:
+            # Check both buffers if inactive is empty
+            inactive_buffer = self.buffers[not self.buffer_index]
+            active_buffer = self.buffers[self.buffer_index]
+            
+            # Combine entries from both buffers, prioritizing inactive buffer
+            combined_entries = list(inactive_buffer) + list(active_buffer)
         
         # Find matching entity entries sorted by recency
         entries = [e for e in combined_entries if e['id'] == entity_id]
@@ -62,9 +63,10 @@ class PositionBuffer:
             self.swap_in_progress.set()
         
         try:
-            self.buffer_index = not self.buffer_index
-            self.buffers[self.buffer_index].clear()
-            self.last_swap = perf_counter()
+            with self.lock:
+                self.buffer_index = not self.buffer_index
+                self.buffers[self.buffer_index].clear()
+                self.last_swap = perf_counter()
             return True
         finally:
             self.swap_in_progress.clear()
