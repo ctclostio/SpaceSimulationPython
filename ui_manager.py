@@ -44,7 +44,7 @@ class UIManager:
         
         # Add enhanced camera controls display
         self.camera_text = Text(
-            text="Camera Controls:\nRight click: Toggle rotation\nScroll: Zoom\nWASD: Move\nQ/E: Up/Down",
+            text="Camera Controls:\nHold right click: Rotate\nScroll: Zoom\nHold right click + WASD: Move\nHold right click + E/Q: Up/Down",
             position=left_edge + Vec2(0, -0.18),
             scale=1,
             color=color.gray,
