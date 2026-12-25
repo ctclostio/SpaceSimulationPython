@@ -123,6 +123,7 @@ class Planet(CelestialBody):
         self.orbit_speed = orbit_speed
         self.orbit_angle = 0
         self.is_clickable = True
+        self.position_lock = Lock()  # Guards position between the main and orbit threads
         
     def set_position_threaded(self, new_position):
         """
@@ -142,7 +143,7 @@ class Planet(CelestialBody):
             Vec3: Current position of the planet
         """
         with self.position_lock:
-            return self.position.copy()
+            return Vec3(self.position)
         
     def update_orbit(self):
         """Update the planet's position based on its orbit"""
