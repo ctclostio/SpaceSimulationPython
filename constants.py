@@ -22,21 +22,22 @@ NEPTUNE_RADIUS = 5.5  # Increased size
 
 # Orbital parameters
 # Distances in AU (scaled), speeds calculated for periods
-MERCURY_ORBIT_RADIUS = 11.7  # 0.39 AU * 30 (scale factor)
+# The scale has to keep Mercury outside the enlarged Sun (SUN_RADIUS)
+MERCURY_ORBIT_RADIUS = 23.4  # 0.39 AU * 60 (scale factor)
 MERCURY_ORBIT_SPEED = 25.0   # 360° / 14.4s
-VENUS_ORBIT_RADIUS = 21.6    # 0.72 AU * 30
+VENUS_ORBIT_RADIUS = 43.2    # 0.72 AU * 60
 VENUS_ORBIT_SPEED = 9.68     # 360° / 37.2s
-EARTH_ORBIT_RADIUS = 30.0    # 1.00 AU * 30 (base scale)
+EARTH_ORBIT_RADIUS = 60.0    # 1.00 AU * 60 (base scale)
 EARTH_ORBIT_SPEED = 6.0      # 360° / 60s
-MARS_ORBIT_RADIUS = 45.6     # 1.52 AU * 30
+MARS_ORBIT_RADIUS = 91.2     # 1.52 AU * 60
 MARS_ORBIT_SPEED = 3.19      # 360° / 112.8s
-JUPITER_ORBIT_RADIUS = 156.0  # 5.20 AU * 30
+JUPITER_ORBIT_RADIUS = 312.0  # 5.20 AU * 60
 JUPITER_ORBIT_SPEED = 0.506   # 360° / 711.6s
-SATURN_ORBIT_RADIUS = 287.4   # 9.58 AU * 30
+SATURN_ORBIT_RADIUS = 574.8   # 9.58 AU * 60
 SATURN_ORBIT_SPEED = 0.204    # 360° / 1767.6s
-URANUS_ORBIT_RADIUS = 576.6   # 19.22 AU * 30
+URANUS_ORBIT_RADIUS = 1153.2   # 19.22 AU * 60
 URANUS_ORBIT_SPEED = 0.071    # 360° / 5040.6s
-NEPTUNE_ORBIT_RADIUS = 901.5  # 30.05 AU * 30
+NEPTUNE_ORBIT_RADIUS = 1803.0  # 30.05 AU * 60
 NEPTUNE_ORBIT_SPEED = 0.036   # 360° / 9887.4s
 
 # Rotation speeds (degrees per second)
