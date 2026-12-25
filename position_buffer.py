@@ -64,6 +64,10 @@ class PositionBuffer:
         
         try:
             with self.lock:
+                # Nothing written since the last swap: swapping now would
+                # clear the only buffer that still holds a position
+                if not self.buffers[self.buffer_index]:
+                    return False
                 self.buffer_index = not self.buffer_index
                 self.buffers[self.buffer_index].clear()
                 self.last_swap = perf_counter()
