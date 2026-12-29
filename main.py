@@ -30,21 +30,24 @@ def main():
     # Initialize game manager and UI manager outside try block for proper cleanup
     game_manager = None
     ui_manager = None
+    exit_code = 0
     
     try:
         # Initialize Ursina application with fixed window size
         application = Ursina(
             fullscreen=False,
-            borderless=False,
-            window_width=1152,  # Integer instead of float
-            window_height=648   # 16:9 aspect ratio
+            borderless=False
         )
+        window.size = Vec2(1152, 648)  # 16:9 aspect ratio
+        window.center_on_screen()
         
         # Set up game manager and UI manager
         game_manager = GameManager()
         ui_manager = UIManager()
         
         class GameLoop(Entity):
+            last_error = None  # Traceback logged most recently
+            
             def update(self):
                 """Main game loop update function"""
                 try:
@@ -62,8 +65,12 @@ def main():
                     if held_keys['3']:
                         game_manager.camera_manager.perspective.switch_perspective('3')
                 except Exception as e:
-                    logger.error(f"Error in update loop: {str(e)}")
-                    logger.error(traceback.format_exc())
+                    # A broken update fails again every frame, so log it only once
+                    details = traceback.format_exc()
+                    if details != self.last_error:
+                        self.last_error = details
+                        logger.error(f"Error in update loop: {str(e)}")
+                        logger.error(details)
         
         # Create game loop entity
         game_loop = GameLoop()
@@ -90,6 +97,7 @@ def main():
     except Exception as e:
         logger.critical(f"Fatal error: {str(e)}")
         logger.critical(traceback.format_exc())
+        exit_code = 1
         
     finally:
         # Ensure cleanup runs even if an error occurred during setup
@@ -99,10 +107,10 @@ def main():
             except Exception as e:
                 logger.error(f"Error during emergency cleanup: {str(e)}")
                 logger.error(traceback.format_exc())
-        
-        # Exit with error code if we caught an exception
-        if sys.exc_info()[0] is not None:
-            sys.exit(1)
+    
+    # Exit with error code if we caught an exception
+    if exit_code:
+        sys.exit(exit_code)
 
 if __name__ == "__main__":
 

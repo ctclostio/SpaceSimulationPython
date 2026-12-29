@@ -9,7 +9,7 @@ class ThreadManager:
 
     def add_thread(self, target, args=()):
         """Register a new thread."""
-        thread = Thread(target=target, args=args)
+        thread = Thread(target=target, args=args, daemon=True)
         self.threads.append(thread)
         return thread
 
@@ -36,8 +36,11 @@ class ThreadManager:
                     if thread.is_alive():
                         print(f"Warning: Thread {thread.name} did not shutdown gracefully")
             
+            # Clearing the event would let a thread that is still busy carry on
+            all_stopped = not any(thread.is_alive() for thread in self.threads)
             self.threads.clear()
-            self.stop_event.clear()
+            if all_stopped:
+                self.stop_event.clear()
 
     def is_stopped(self):
         """Check if threads should stop."""

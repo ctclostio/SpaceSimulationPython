@@ -10,7 +10,6 @@ This module contains the LightManager class which handles:
 
 from ursina import *
 from typing import List, Dict, Optional, Union
-import noise
 import math
 
 class SunLight(DirectionalLight):
@@ -20,7 +19,7 @@ class SunLight(DirectionalLight):
         self.shadow_map_resolution = Vec2(2048, 2048)  # Higher resolution shadows
         self.shadows = True
         self._time_of_day = 0.0  # 0-1 representing day cycle
-        self._base_color = color.rgb(255, 253, 208)  # Warm sunlight color
+        self._base_color = color.rgb32(255, 253, 208)  # Warm sunlight color
         self._intensity = 1.0
         
     @property
@@ -38,14 +37,14 @@ class SunLight(DirectionalLight):
         # Calculate color temperature
         if self._time_of_day < 0.25:  # Morning
             t = self._time_of_day * 4
-            self.color = lerp(color.rgb(255, 200, 150), self._base_color, t)
+            self.color = lerp(color.rgb32(255, 200, 150), self._base_color, t)
             self._intensity = lerp(0.5, 1.0, t)
         elif self._time_of_day < 0.75:  # Day
             self.color = self._base_color
             self._intensity = 1.0
         else:  # Evening
             t = (self._time_of_day - 0.75) * 4
-            self.color = lerp(self._base_color, color.rgb(255, 150, 100), t)
+            self.color = lerp(self._base_color, color.rgb32(255, 150, 100), t)
             self._intensity = lerp(1.0, 0.5, t)
             
         # Update shadow intensity
@@ -180,7 +179,8 @@ class LightManager:
             config = self.light_configs[light]
             config['intensity'] = intensity
             # Apply intensity through color modification
-            original_color = config['color']
+            # Sunlight is stored without a color: keep the one it has before dimming
+            original_color = config.setdefault('color', light.color)
             light.color = Color(
                 original_color.r * intensity,
                 original_color.g * intensity,
@@ -210,12 +210,15 @@ class LightManager:
             return
             
         if effect_type == 'flicker':
+            import noise  # Only needed here, so the simulation starts without it
             min_intensity = params.get('min_intensity', 0.5)
             max_intensity = params.get('max_intensity', 1.0)
             speed = params.get('speed', 1.0)
             
             def update_flicker():
-                t = time.time() * speed
+                # pnoise1 takes a C float, too coarse for seconds since 1970 (steps of
+                # 128 s). The noise repeats every 1024, so wrapping changes nothing else.
+                t = (time.time() * speed) % 1024
                 intensity = lerp(min_intensity, max_intensity, 
                                (noise.pnoise1(t) + 1) / 2)
                 self.set_intensity(light, intensity)

@@ -14,6 +14,7 @@ Classes:
 from ursina import *
 from ursina import Mesh
 from constants import *
+from orbits import calculate_orbit_position
 from threading import Lock
 
 class CelestialBody(Entity):
@@ -30,7 +31,7 @@ class CelestialBody(Entity):
             buffer_manager (BufferManager): Position buffer system manager
         """
         super().__init__(
-            model='icosphere',
+            model='sphere',
             color=color,
             scale=radius * 2,
             subdivisions=kwargs.pop('subdivisions', 1),
@@ -44,7 +45,9 @@ class CelestialBody(Entity):
         
     def update_rotation(self):
         """Update rotation each frame using consistent time tracking"""
-        self.rotation_y += self.rotation_speed * time.dt
+        # Ursina turns clockwise (seen from above) for positive angles, while
+        # orbits run counter-clockwise, so prograde spin is negative.
+        self.rotation_y -= self.rotation_speed * time.dt
         
     def update(self):
         """Default update method - just updates rotation"""
@@ -123,6 +126,7 @@ class Planet(CelestialBody):
         self.orbit_speed = orbit_speed
         self.orbit_angle = 0
         self.is_clickable = True
+        self.position_lock = Lock()  # Guards position between the main and orbit threads
         
     def set_position_threaded(self, new_position):
         """
@@ -142,7 +146,7 @@ class Planet(CelestialBody):
             Vec3: Current position of the planet
         """
         with self.position_lock:
-            return self.position.copy()
+            return Vec3(self.position)
         
     def update_orbit(self):
         """Update the planet's position based on its orbit"""

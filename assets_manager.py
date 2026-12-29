@@ -48,13 +48,16 @@ class AssetsManager:
         
         for name, texture_path in texture_mapping.items():
             try:
-                self.textures[name] = load_texture(texture_path)
+                # load_texture returns None, without an error, when there is no such file
+                texture = load_texture(texture_path)
+                if texture is None:
+                    raise FileNotFoundError(texture_path)
+                self.textures[name] = texture
                 print(f"Successfully loaded texture for {name}: {texture_path}")
             except Exception as e:
                 print(f"Error loading texture for {name}: {str(e)}")
-                # Create a colored entity instead of loading a non-existent default texture
-                from ursina import Texture
-                self.textures[name] = Texture(name)
+                # No texture: the body keeps its flat color
+                self.textures[name] = None
                 print(f"Using fallback color for {name}")
 
     def get_texture(self, name):

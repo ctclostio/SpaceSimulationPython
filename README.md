@@ -4,11 +4,11 @@ A 3D simulation of the Solar System built using Python and the Ursina engine.
 
 ## Installation
 
-1. Ensure you have Python 3.7 or higher installed
+1. Ensure you have Python 3.10 or higher installed
 2. Install the required dependencies:
 
 ```bash
-pip install ursina
+pip install ursina numpy
 ```
 
 ## Running the Simulation
